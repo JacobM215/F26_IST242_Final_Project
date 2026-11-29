@@ -1,5 +1,4 @@
-import pygame
-import sys
+import pygame, sys, graphics
 
 from constants import FPS, WINDOWWIDTH, WINDOWHEIGHT, DARKGRAY
 
@@ -34,6 +33,7 @@ def runGame():
 
         # Fill the background with white
         DISPLAYSURF.fill(DARKGRAY)
+        graphics.drawFloorTile(DISPLAYSURF)
 
         # Update the display
         pygame.display.update()
