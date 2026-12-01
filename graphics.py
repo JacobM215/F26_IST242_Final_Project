@@ -19,10 +19,14 @@ def drawFloorTile(DISPLAYSURF):
         for row in range(7):    # Draw 7 rows of tiles
             DISPLAYSURF.blit(floorTile, (112 + col * 48, 132 + row * 48))
 
-def drawPlayer(DISPLAYSURF):
-    playerFrame = getPlayerFrame(0, 0)  # Get the first frame of the player sprite
-    playerFrame = pygame.transform.scale(playerFrame, (144, 144))
-    DISPLAYSURF.blit(playerFrame, (300, 300))
-
 def getPlayerFrame(x, y):
     return playerSprite.subsurface((x, y, 48, 48))
+
+playerFrame = getPlayerFrame(0, 0)  # Get the first frame of the player sprite
+playerFrame = pygame.transform.scale(playerFrame, (144, 144))
+
+playerRect = playerFrame.get_rect()
+playerRect.center = (400, 252)
+
+def drawPlayer(DISPLAYSURF):
+    DISPLAYSURF.blit(playerFrame, playerRect)

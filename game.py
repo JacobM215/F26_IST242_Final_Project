@@ -31,6 +31,17 @@ def runGame():
             if event.type == pygame.QUIT:
                 terminate()
 
+        keys = pygame.key.get_pressed()
+
+        if keys[pygame.K_w]:
+            graphics.playerRect.y -= 5  # Move player up
+        if keys[pygame.K_s]:
+            graphics.playerRect.y += 5  # Move player down
+        if keys[pygame.K_a]:
+            graphics.playerRect.x -= 5  # Move player left
+        if keys[pygame.K_d]:
+            graphics.playerRect.x += 5  # Move player right
+        
         # Fill the background with DARKGRAY
         DISPLAYSURF.fill(DARKGRAY)
 
