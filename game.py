@@ -58,14 +58,25 @@ def runGame():
             if animationTimer >= 100:
                 animationFrame = (animationFrame + 1) % len(graphics.walkDownFrames)
                 animationTimer = 0
-        if not keys[pygame.K_w] and not keys[pygame.K_s]:
-            animationFrame = 0  # Reset to the first frame when not moving down
-            animationTimer = 0  # Reset the timer when not moving down
+        if not keys[pygame.K_w] and not keys[pygame.K_s] and not keys[pygame.K_a] and not keys[pygame.K_d]:
+            animationFrame = 0  # Reset to the first frame when not moving
+            animationTimer = 0  # Reset the timer when not moving
         
         if keys[pygame.K_a]:
             graphics.playerRect.x -= 5  # Move player left
+            currentFrames = graphics.walkLeftFrames
+            animationTimer += deltaTime
+            if animationTimer >= 100:
+                animationFrame = (animationFrame + 1) % len(graphics.walkLeftFrames)
+                animationTimer = 0
+    
         if keys[pygame.K_d]:
             graphics.playerRect.x += 5  # Move player right
+            currentFrames = graphics.walkRightFrames
+            animationTimer += deltaTime
+            if animationTimer >= 100:
+                animationFrame = (animationFrame + 1) % len(graphics.walkRightFrames)
+                animationTimer = 0
         
         # Fill the background with DARKGRAY
         DISPLAYSURF.fill(DARKGRAY)

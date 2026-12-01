@@ -36,6 +36,17 @@ walkUpFrames = loadAnimation(
     'assets/player/walk/16x16 walk_up.png',
     'assets/player/walk/16x16 walk_up.json'
 )
+walkLeftFrames = loadAnimation(
+    'assets/player/walk/16x16 walk_side.png',
+    'assets/player/walk/16x16 walk_side.json'
+)
+walkLeftFrames = [pygame.transform.flip(frame, True, False) 
+            for frame in walkLeftFrames
+        ]
+walkRightFrames = loadAnimation(
+    'assets/player/walk/16x16 walk_side.png',
+    'assets/player/walk/16x16 walk_side.json'
+)
 
 
 # ── Draw functions ───────────────────────────────────────────────────────────────────
