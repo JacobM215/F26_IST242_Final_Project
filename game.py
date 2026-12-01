@@ -21,8 +21,6 @@ def runGame():
     # Create the clock
     FPSCLOCK = pygame.time.Clock()
 
-    print(len(graphics.walkDownFrames))
-
     # Create the game window
     DISPLAYSURF = pygame.display.set_mode((WINDOWWIDTH, WINDOWHEIGHT))
 
@@ -31,6 +29,7 @@ def runGame():
 
     animationFrame = 0  # Initialize the animation frame index
     animationTimer = 0  # Initialize a timer to control the animation speed
+    currentFrames = graphics.walkDownFrames
 
     # Game loop
     while True:
@@ -44,16 +43,25 @@ def runGame():
 
         if keys[pygame.K_w]:
             graphics.playerRect.y -= 5  # Move player up
+            currentFrames = graphics.walkUpFrames
+            animationTimer += deltaTime  # Increment the timer by the time elapsed since the last frame
+
+            if animationTimer >= 100:
+                animationFrame = (animationFrame + 1) % len(graphics.walkUpFrames)
+                animationTimer = 0
+    
         if keys[pygame.K_s]:
             graphics.playerRect.y += 5  # Move player down
-
+            currentFrames = graphics.walkDownFrames
             animationTimer += deltaTime  # Increment the timer by the time elapsed since the last frame
+            
             if animationTimer >= 100:
                 animationFrame = (animationFrame + 1) % len(graphics.walkDownFrames)
                 animationTimer = 0
-        else:
+        if not keys[pygame.K_w] and not keys[pygame.K_s]:
             animationFrame = 0  # Reset to the first frame when not moving down
             animationTimer = 0  # Reset the timer when not moving down
+        
         if keys[pygame.K_a]:
             graphics.playerRect.x -= 5  # Move player left
         if keys[pygame.K_d]:
@@ -66,7 +74,7 @@ def runGame():
         graphics.drawFloorTile(DISPLAYSURF)
 
         # Draw the player sprite
-        graphics.drawPlayer(DISPLAYSURF, graphics.walkDownFrames[animationFrame])
+        graphics.drawPlayer(DISPLAYSURF, currentFrames[animationFrame])
 
         # Update the display
         pygame.display.update()

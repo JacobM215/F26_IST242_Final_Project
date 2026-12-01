@@ -32,6 +32,10 @@ walkDownFrames = loadAnimation(
     'assets/player/walk/16x16 walk_down.png',
     'assets/player/walk/16x16 walk_down.json'
 )
+walkUpFrames = loadAnimation(
+    'assets/player/walk/16x16 walk_up.png',
+    'assets/player/walk/16x16 walk_up.json'
+)
 
 
 # ── Draw functions ───────────────────────────────────────────────────────────────────
