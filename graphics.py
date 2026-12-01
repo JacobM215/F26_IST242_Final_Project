@@ -4,6 +4,7 @@ import pygame
 floorTiles = pygame.image.load('assets/atlas_floor-16x16.png')
 wallTilesHigh = pygame.image.load('assets/atlas_walls_high-16x32.png')
 wallTilesLow = pygame.image.load('assets/atlas_walls_low-16x16.png')
+playerSprite = pygame.image.load('assets/player/player_sprite-16x16.png')
 
 # ── Draw functions ────────────────────────────────────────────────────────────────────
 def drawFloorTile(DISPLAYSURF):
@@ -17,3 +18,11 @@ def drawFloorTile(DISPLAYSURF):
     for col in range(12):       # Draw 12 columns of tiles
         for row in range(7):    # Draw 7 rows of tiles
             DISPLAYSURF.blit(floorTile, (112 + col * 48, 132 + row * 48))
+
+def drawPlayer(DISPLAYSURF):
+    playerFrame = getPlayerFrame(0, 0)  # Get the first frame of the player sprite
+    playerFrame = pygame.transform.scale(playerFrame, (144, 144))
+    DISPLAYSURF.blit(playerFrame, (300, 300))
+
+def getPlayerFrame(x, y):
+    return playerSprite.subsurface((x, y, 48, 48))

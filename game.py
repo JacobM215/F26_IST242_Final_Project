@@ -31,9 +31,14 @@ def runGame():
             if event.type == pygame.QUIT:
                 terminate()
 
-        # Fill the background with white
+        # Fill the background with DARKGRAY
         DISPLAYSURF.fill(DARKGRAY)
+
+        # Draw the floor tiles
         graphics.drawFloorTile(DISPLAYSURF)
+
+        # Draw the player sprite
+        graphics.drawPlayer(DISPLAYSURF)
 
         # Update the display
         pygame.display.update()
