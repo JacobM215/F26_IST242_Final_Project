@@ -6,10 +6,12 @@ from constants import FPS, WINDOWWIDTH, WINDOWHEIGHT, DARKGRAY
 FPSCLOCK = None
 DISPLAYSURF = None
 
+# ── Termination function ─────────────────────────────────────────────────────────
 def terminate():
     pygame.quit()
     sys.exit()
 
+# ── Game loop ─────────────────────────────────────────────────────────────────────
 def runGame():
     global FPSCLOCK, DISPLAYSURF
 
@@ -19,14 +21,21 @@ def runGame():
     # Create the clock
     FPSCLOCK = pygame.time.Clock()
 
+    print(len(graphics.walkDownFrames))
+
     # Create the game window
     DISPLAYSURF = pygame.display.set_mode((WINDOWWIDTH, WINDOWHEIGHT))
 
     # Set the window title
     pygame.display.set_caption('Dungeon Survival')
 
+    animationFrame = 0  # Initialize the animation frame index
+    animationTimer = 0  # Initialize a timer to control the animation speed
+
     # Game loop
     while True:
+        deltaTime = FPSCLOCK.tick(FPS)
+
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 terminate()
@@ -37,6 +46,14 @@ def runGame():
             graphics.playerRect.y -= 5  # Move player up
         if keys[pygame.K_s]:
             graphics.playerRect.y += 5  # Move player down
+
+            animationTimer += deltaTime  # Increment the timer by the time elapsed since the last frame
+            if animationTimer >= 100:
+                animationFrame = (animationFrame + 1) % len(graphics.walkDownFrames)
+                animationTimer = 0
+        else:
+            animationFrame = 0  # Reset to the first frame when not moving down
+            animationTimer = 0  # Reset the timer when not moving down
         if keys[pygame.K_a]:
             graphics.playerRect.x -= 5  # Move player left
         if keys[pygame.K_d]:
@@ -49,10 +66,7 @@ def runGame():
         graphics.drawFloorTile(DISPLAYSURF)
 
         # Draw the player sprite
-        graphics.drawPlayer(DISPLAYSURF)
+        graphics.drawPlayer(DISPLAYSURF, graphics.walkDownFrames[animationFrame])
 
         # Update the display
         pygame.display.update()
-
-        # Tick the clock to maintain FPS
-        FPSCLOCK.tick(FPS)
