@@ -84,6 +84,9 @@ def runGame():
         # Draw the floor tiles
         graphics.drawFloorTile(DISPLAYSURF)
 
+        # Draw upper wall
+        graphics.drawWallTile(DISPLAYSURF)
+
         # Draw the player sprite
         graphics.drawPlayer(DISPLAYSURF, currentFrames[animationFrame])
 

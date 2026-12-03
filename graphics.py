@@ -62,6 +62,33 @@ def drawFloorTile(DISPLAYSURF):
         for row in range(7):    # Draw 7 rows of tiles
             DISPLAYSURF.blit(floorTile, (112 + col * 48, 132 + row * 48))
 
+def drawWallTile(DISPLAYSURF):
+    # Extract the wall tile from the tilesheet
+    wallTile = wallTilesHigh.subsurface((0, 0, 16, 32))
+
+    # Scale the tile to 48x96 pixels
+    wallTile = pygame.transform.scale(wallTile, (48, 96))
+
+    # Scale the horizontal wall segement from the tilesheet
+    horizontalWall = wallTilesHigh.subsurface((21, 96, 38, 32))
+
+    # Scale the horizontal wall segment
+    horizontalWall = pygame.transform.scale(horizontalWall, (115, 96))
+
+    lowerWall = pygame.transform.flip(horizontalWall, False, True)
+
+    # Draw the left wall
+    for row in range(7): # Draw 7 rows of wall tiles
+        DISPLAYSURF.blit(wallTile, (80, 84 + row * 48))
+
+    # Draw the right wall
+    for row in range(7): # Draw 7 rows of wall tiles
+        DISPLAYSURF.blit(wallTile, (672, 84 + row * 48))
+
+    # Draw the upper wall
+    for col in range(5):
+            DISPLAYSURF.blit(horizontalWall, (112 + col * 115, 84))
+
 # ── Player setup ─────────────────────────────────────────────────────────────────────
 def getPlayerFrame(x, y):
     return playerSprite.subsurface((x, y, 48, 48))
