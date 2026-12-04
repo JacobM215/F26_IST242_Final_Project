@@ -1,4 +1,4 @@
-import pygame, sys, graphics
+import pygame, sys, graphics, logic
 
 from constants import FPS, WINDOWWIDTH, WINDOWHEIGHT, DARKGRAY
 
@@ -11,7 +11,7 @@ def terminate():
     pygame.quit()
     sys.exit()
 
-# ── Game loop ─────────────────────────────────────────────────────────────────────
+# ── Game loop ────────────────────────────────────────────────────────────────────
 def runGame():
     global FPSCLOCK, DISPLAYSURF
 
@@ -31,6 +31,17 @@ def runGame():
     animationTimer = 0  # Initialize a timer to control the animation speed
     currentFrames = graphics.walkDownFrames
 
+    playerHitbox = pygame.Rect(0, 0, 40, 30)
+    logic.updatePlayerHitbox(graphics.playerRect, playerHitbox)
+
+    wallRects = [
+        pygame.Rect(90, 84, 15, 384), # Left wall
+        pygame.Rect(694, 84, 15, 384), # Right wall
+        pygame.Rect(112, 84, 576, 96), # Top wall
+        pygame.Rect(112, 456, 576, 96), # Bottom wall
+        
+    ]
+
     # Game loop
     while True:
         deltaTime = FPSCLOCK.tick(FPS)
@@ -41,42 +52,40 @@ def runGame():
 
         keys = pygame.key.get_pressed()
 
-        if keys[pygame.K_w]:
-            graphics.playerRect.y -= 5  # Move player up
-            currentFrames = graphics.walkUpFrames
-            animationTimer += deltaTime  # Increment the timer by the time elapsed since the last frame
+    # ── Player movement ──────────────────────────────────────────────────────────
+        dx = 0
+        dy = 0
 
-            if animationTimer >= 100:
-                animationFrame = (animationFrame + 1) % len(graphics.walkUpFrames)
-                animationTimer = 0
+
+        if keys[pygame.K_w]:
+            dy = -5  # Move player up
+            currentFrames = graphics.walkUpFrames
     
-        if keys[pygame.K_s]:
-            graphics.playerRect.y += 5  # Move player down
+        elif keys[pygame.K_s]:
+            dy = 5  # Move player down
             currentFrames = graphics.walkDownFrames
-            animationTimer += deltaTime  # Increment the timer by the time elapsed since the last frame
-            
-            if animationTimer >= 100:
-                animationFrame = (animationFrame + 1) % len(graphics.walkDownFrames)
-                animationTimer = 0
-        if not keys[pygame.K_w] and not keys[pygame.K_s] and not keys[pygame.K_a] and not keys[pygame.K_d]:
-            animationFrame = 0  # Reset to the first frame when not moving
-            animationTimer = 0  # Reset the timer when not moving
         
         if keys[pygame.K_a]:
-            graphics.playerRect.x -= 5  # Move player left
+            dx = -5  # Move player left
             currentFrames = graphics.walkLeftFrames
-            animationTimer += deltaTime
-            if animationTimer >= 100:
-                animationFrame = (animationFrame + 1) % len(graphics.walkLeftFrames)
-                animationTimer = 0
     
-        if keys[pygame.K_d]:
-            graphics.playerRect.x += 5  # Move player right
+        elif keys[pygame.K_d]:
+            dx = 5  # Move player right
             currentFrames = graphics.walkRightFrames
+
+        logic.movePlayer(graphics.playerRect, playerHitbox, dx, dy, wallRects)
+
+    # ── Player animation ─────────────────────────────────────────────────────────
+        if dx != 0 or dy != 0:
             animationTimer += deltaTime
+
             if animationTimer >= 100:
-                animationFrame = (animationFrame + 1) % len(graphics.walkRightFrames)
-                animationTimer = 0
+                animationFrame = (animationFrame + 1) % len(currentFrames)
+                animationTimer =0
+
+        else:
+            animationFrame = 0
+            animationTimer = 0
         
         # Fill the background with DARKGRAY
         DISPLAYSURF.fill(DARKGRAY)
