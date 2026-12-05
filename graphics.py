@@ -52,11 +52,35 @@ slimeDownFrames = loadAnimation(
     'assets/slime/slime_down.png',
     'assets/slime/slime_down.json'
 )
+slimeUpFrames = loadAnimation(
+    'assets/slime/slime_up.png',
+    'assets/slime/slime_up.json'
+)
+slimeLeftFrames = loadAnimation(
+    'assets/slime/slime_left.png',
+    'assets/slime/slime_left.json' 
+)
+slimeRightFrames = loadAnimation(
+    'assets/slime/slime_right.png',
+    'assets/slime/slime_right.json' 
+)
+
 slimeDownFrames = [
     pygame.transform.scale(frame, (48, 48))
     for frame in slimeDownFrames
 ]
-
+slimeUpFrames = [
+    pygame.transform.scale(frame, (48, 48))
+    for frame in slimeUpFrames
+]
+slimeLeftFrames = [
+    pygame.transform.scale(frame, (48, 48))
+    for frame in slimeLeftFrames
+]
+slimeRightFrames = [
+    pygame.transform.scale(frame, (48, 48))
+    for frame in slimeRightFrames
+]
 
 # ── Draw functions ───────────────────────────────────────────────────────────────────
 def drawFloorTile(DISPLAYSURF):
@@ -114,4 +138,3 @@ def drawPlayer(DISPLAYSURF, frame):
 # ── Enemy setup ──────────────────────────────────────────────────────────────────────
 def drawSlime(DISPLAYSURF, slimeFrame, position):
     DISPLAYSURF.blit(slimeFrame, position)
-    

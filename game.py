@@ -44,6 +44,8 @@ def runGame():
         
     ]
 
+    slimePosition = pygame.Vector2(375, 375)
+
     # Game loop
     while True:
         deltaTime = FPSCLOCK.tick(FPS)
@@ -76,6 +78,30 @@ def runGame():
             currentFrames = graphics.walkRightFrames
 
         logic.movePlayer(graphics.playerRect, playerHitbox, dx, dy, wallRects)
+
+        playerPosition = pygame.Vector2(graphics.playerRect.center)
+        direction = playerPosition - slimePosition
+
+        # Determine if the player is more hoizontal or vertical
+        if abs(direction.x) > abs(direction.y):
+
+            # Player is farther to the right of the slime
+            if direction.x > 0:
+                currentSlimeFrames = graphics.slimeRightFrames
+
+        # Player is father to the left of the slime
+            else:
+                currentSlimeFrames = graphics.slimeLeftFrames
+
+        # Player is farther vertically from the slime
+        else:
+            if direction.y > 0:
+                currentSlimeFrames = graphics.slimeDownFrames
+
+            # Player is above the slime
+            else:
+                currentSlimeFrames = graphics.slimeUpFrames
+
 
     # ── Player animation ─────────────────────────────────────────────────────────
         if dx != 0 or dy != 0:
@@ -110,7 +136,7 @@ def runGame():
         graphics.drawPlayer(DISPLAYSURF, currentFrames[animationFrame])
 
         # Draw the slime sprite
-        graphics.drawSlime(DISPLAYSURF, graphics.slimeDownFrames[slimeAnimationFrame], (350, 250))
+        graphics.drawSlime(DISPLAYSURF, currentSlimeFrames[slimeAnimationFrame], slimePosition)
 
         # Update the display
         pygame.display.update()
