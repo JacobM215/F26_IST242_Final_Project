@@ -48,6 +48,15 @@ walkRightFrames = loadAnimation(
     'assets/player/walk/16x16 walk_side.json'
 )
 
+slimeDownFrames = loadAnimation(
+    'assets/slime/slime_down.png',
+    'assets/slime/slime_down.json'
+)
+slimeDownFrames = [
+    pygame.transform.scale(frame, (48, 48))
+    for frame in slimeDownFrames
+]
+
 
 # ── Draw functions ───────────────────────────────────────────────────────────────────
 def drawFloorTile(DISPLAYSURF):
@@ -101,3 +110,8 @@ playerRect.center = (400, 252)
 
 def drawPlayer(DISPLAYSURF, frame):
     DISPLAYSURF.blit(frame, playerRect)
+
+# ── Enemy setup ──────────────────────────────────────────────────────────────────────
+def drawSlime(DISPLAYSURF, slimeFrame, position):
+    DISPLAYSURF.blit(slimeFrame, position)
+    

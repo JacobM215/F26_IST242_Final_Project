@@ -29,6 +29,8 @@ def runGame():
 
     animationFrame = 0  # Initialize the animation frame index
     animationTimer = 0  # Initialize a timer to control the animation speed
+    slimeAnimationFrame = 0 # Initialize slime animation frame
+    slimeAnimationTimer = 0 # Initialize slime animation timer
     currentFrames = graphics.walkDownFrames
 
     playerHitbox = pygame.Rect(0, 0, 40, 30)
@@ -86,7 +88,15 @@ def runGame():
         else:
             animationFrame = 0
             animationTimer = 0
-        
+
+    # ── Slime animation ──────────────────────────────────────────────────────────
+        slimeAnimationTimer += deltaTime
+
+        if slimeAnimationTimer >= 100:
+            slimeAnimationFrame = (slimeAnimationFrame + 1) % len(graphics.slimeDownFrames)
+            slimeAnimationTimer = 0
+
+    # ── Draw dungeon ─────────────────────────────────────────────────────────────   
         # Fill the background with DARKGRAY
         DISPLAYSURF.fill(DARKGRAY)
 
@@ -98,6 +108,9 @@ def runGame():
 
         # Draw the player sprite
         graphics.drawPlayer(DISPLAYSURF, currentFrames[animationFrame])
+
+        # Draw the slime sprite
+        graphics.drawSlime(DISPLAYSURF, graphics.slimeDownFrames[slimeAnimationFrame], (350, 250))
 
         # Update the display
         pygame.display.update()
