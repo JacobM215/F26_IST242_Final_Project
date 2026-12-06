@@ -36,6 +36,8 @@ def runGame():
     playerHitbox = pygame.Rect(0, 0, 40, 30)
     logic.updatePlayerHitbox(graphics.playerRect, playerHitbox)
 
+    slimeHitbox = pygame.Rect(0, 0, 40, 30)
+
     wallRects = [
         pygame.Rect(90, 84, 15, 384), # Left wall
         pygame.Rect(694, 84, 15, 384), # Right wall
@@ -45,10 +47,19 @@ def runGame():
     ]
 
     slimePosition = pygame.Vector2(375, 375)
+    slimeSpeed = 1
+
+    # Player invincibility timer and duration
+    invincTimer = 0
+    invincDuration = 2000
 
     # Game loop
     while True:
         deltaTime = FPSCLOCK.tick(FPS)
+
+        # Update invincibility timer
+        if invincTimer > 0:
+            invincTimer -= deltaTime
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -59,7 +70,6 @@ def runGame():
     # ── Player movement ──────────────────────────────────────────────────────────
         dx = 0
         dy = 0
-
 
         if keys[pygame.K_w]:
             dy = -5  # Move player up
@@ -82,6 +92,11 @@ def runGame():
         playerPosition = pygame.Vector2(graphics.playerRect.center)
         direction = playerPosition - slimePosition
 
+        # Move the slime towards the player
+        if direction.length() > 0:
+            direction = direction.normalize()
+            slimePosition += direction * slimeSpeed
+
         # Determine if the player is more hoizontal or vertical
         if abs(direction.x) > abs(direction.y):
 
@@ -102,7 +117,32 @@ def runGame():
             else:
                 currentSlimeFrames = graphics.slimeUpFrames
 
+        # Update slime hitbox to follow its position
+        slimeHitbox.center = (
+            int(slimePosition.x + 24),
+            int(slimePosition.y + 24)
 
+        )
+
+        # Check for slime collision if player not invincible
+        if playerHitbox.colliderect(slimeHitbox) and invincTimer <= 0:
+            knockback = playerPosition - slimePosition
+
+            if knockback.length() > 0:
+                knockback = knockback.normalize()
+
+                # Check for wall collisions
+                logic.movePlayer(
+                    graphics.playerRect,
+                    playerHitbox,
+                    int(knockback.x * 50),
+                    int(knockback.y * 50),
+                    wallRects
+                )
+
+            # Start player invincbility
+            invincTimer = invincDuration
+    
     # ── Player animation ─────────────────────────────────────────────────────────
         if dx != 0 or dy != 0:
             animationTimer += deltaTime
