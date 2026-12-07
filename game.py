@@ -53,6 +53,9 @@ def runGame():
     invincTimer = 0
     invincDuration = 2000
 
+    # Initialize player health
+    playerHealth = 3
+
     # Game loop
     while True:
         deltaTime = FPSCLOCK.tick(FPS)
@@ -139,9 +142,26 @@ def runGame():
                     int(knockback.y * 50),
                     wallRects
                 )
+            playerHealth -= 1
 
             # Start player invincbility
             invincTimer = invincDuration
+
+        # Check if player health is 0
+        if playerHealth <= 0:
+            font = pygame.font.SysFont("arial", 36)
+
+            textSurface = font.render("GAME OVER", True, (255, 255, 255))
+
+            textRect = textSurface.get_rect(center=(WINDOWWIDTH / 2, WINDOWHEIGHT / 2))
+
+            DISPLAYSURF.fill(DARKGRAY)
+            DISPLAYSURF.blit(textSurface, textRect)
+            pygame.display.update()
+
+            # Wait for player to close game, terminate after 10 seconds
+            pygame.time.wait(10000)
+            terminate()
     
     # ── Player animation ─────────────────────────────────────────────────────────
         if dx != 0 or dy != 0:
@@ -177,6 +197,11 @@ def runGame():
 
         # Draw the slime sprite
         graphics.drawSlime(DISPLAYSURF, currentSlimeFrames[slimeAnimationFrame], slimePosition)
+
+        # Display player health
+        font = pygame.font.SysFont("arial", 36)
+        healthText = font.render(f"Health: {playerHealth}", True, (255, 255, 255))
+        DISPLAYSURF.blit(healthText, (20, 20))
 
         # Update the display
         pygame.display.update()
