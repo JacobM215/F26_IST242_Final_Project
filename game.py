@@ -1,4 +1,4 @@
-import pygame, sys, graphics, logic
+import pygame, sys, random, graphics, logic
 
 from constants import FPS, WINDOWWIDTH, WINDOWHEIGHT, DARKGRAY
 
@@ -188,8 +188,27 @@ def runGame():
                     slimeHealth -= 1
 
                     if slimeHealth <= 0:
-                        slimeAlive = False
+                        # Spawn a new slime
+                        slimePosition = pygame.Vector2(
+                            random.randint(120, 640),
+                            random.randint(190, 440)
+                        )
 
+                        # Slime cannot spawn too close to player
+                        while slimePosition.distance_to(playerPosition) < 150:
+                            slimePosition = pygame.Vector2(
+                                random.randint(120, 640),
+                                random.randint(190, 440)
+                            )
+                        slimeHealth = 2
+                        slimeAlive = True
+
+                        # Update slime hitbox
+                        slimeHitbox.center = (
+                            int(slimePosition.x + 24),
+                            int(slimePosition.y + 24)
+                        )
+                                            
                     else:
                         # Calculate knockback
                         knockback = slimePosition - playerPosition
