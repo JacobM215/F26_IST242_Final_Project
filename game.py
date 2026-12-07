@@ -33,6 +33,9 @@ def runGame():
     slimeAnimationTimer = 0 # Initialize slime animation timer
     currentFrames = graphics.walkDownFrames
 
+    # Track the player's direction
+    playerDirection = "down"
+
     playerHitbox = pygame.Rect(0, 0, 40, 30)
     logic.updatePlayerHitbox(graphics.playerRect, playerHitbox)
 
@@ -56,6 +59,12 @@ def runGame():
     # Initialize player health
     playerHealth = 3
 
+    # Initialize player attack variables
+    attacking = False
+    attackFrame = 0
+    attackTimer = 0
+    currentAttackFrames = graphics.punchDownFrames
+
     # Game loop
     while True:
         deltaTime = FPSCLOCK.tick(FPS)
@@ -68,6 +77,21 @@ def runGame():
             if event.type == pygame.QUIT:
                 terminate()
 
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                if not attacking:
+                    attacking = True
+                    attackFrame = 0
+                    attackTimer = 0
+
+                if playerDirection == "up":
+                    currentAttackFrames = graphics.punchUpFrames
+                elif playerDirection == "down":
+                    currentAttackFrames = graphics.punchDownFrames
+                elif playerDirection == "left":
+                    currentAttackFrames = graphics.punchLeftFrames
+                elif playerDirection == "right":
+                    currentAttackFrames = graphics.punchRightFrames
+
         keys = pygame.key.get_pressed()
 
     # ── Player movement ──────────────────────────────────────────────────────────
@@ -77,18 +101,22 @@ def runGame():
         if keys[pygame.K_w]:
             dy = -5  # Move player up
             currentFrames = graphics.walkUpFrames
+            playerDirection = "up"
     
         elif keys[pygame.K_s]:
             dy = 5  # Move player down
             currentFrames = graphics.walkDownFrames
+            playerDirection = "down"
         
         if keys[pygame.K_a]:
             dx = -5  # Move player left
             currentFrames = graphics.walkLeftFrames
+            playerDirection = "left"
     
         elif keys[pygame.K_d]:
             dx = 5  # Move player right
             currentFrames = graphics.walkRightFrames
+            playerDirection = "right"
 
         logic.movePlayer(graphics.playerRect, playerHitbox, dx, dy, wallRects)
 
@@ -164,7 +192,19 @@ def runGame():
             terminate()
     
     # ── Player animation ─────────────────────────────────────────────────────────
-        if dx != 0 or dy != 0:
+        if attacking:
+            attackTimer += deltaTime
+
+            if attackTimer >= 100:
+                attackFrame += 1
+                attackTimer
+
+                # End attack when all frames are completed
+                if attackFrame >= len(currentAttackFrames):
+                    attacking = False
+                    attackFrame = 0
+        
+        elif dx != 0 or dy != 0:
             animationTimer += deltaTime
 
             if animationTimer >= 100:
@@ -193,7 +233,10 @@ def runGame():
         graphics.drawWallTile(DISPLAYSURF)
 
         # Draw the player sprite
-        graphics.drawPlayer(DISPLAYSURF, currentFrames[animationFrame])
+        if attacking:
+            graphics.drawPlayer(DISPLAYSURF, currentAttackFrames[attackFrame])
+        else:
+            graphics.drawPlayer(DISPLAYSURF, currentFrames[animationFrame])
 
         # Draw the slime sprite
         graphics.drawSlime(DISPLAYSURF, currentSlimeFrames[slimeAnimationFrame], slimePosition)

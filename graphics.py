@@ -48,6 +48,26 @@ walkRightFrames = loadAnimation(
     'assets/player/walk/16x16 walk_side.json'
 )
 
+punchDownFrames = loadAnimation(
+    'assets/player/attack/16x16 punch_down.png',
+    'assets/player/attack/16x16 punch_down.json'
+)
+punchUpFrames = loadAnimation(
+    'assets/player/attack/16x16 punch_up.png',
+    'assets/player/attack/16x16 punch_up.json'
+)
+punchLeftFrames = loadAnimation(
+    'assets/player/attack/16x16 punch_side.png',
+    'assets/player/attack/16x16 punch_side.json'
+)
+punchLeftFrames = [pygame.transform.flip(frame, True, False)
+                   for frame in punchLeftFrames 
+                   ]
+punchRightFrames = loadAnimation(
+    'assets/player/attack/16x16 punch_side.png',
+    'assets/player/attack/16x16 punch_side.json'
+)
+
 slimeDownFrames = loadAnimation(
     'assets/slime/slime_down.png',
     'assets/slime/slime_down.json'
