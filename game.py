@@ -53,6 +53,10 @@ def runGame():
     slimePosition = pygame.Vector2(375, 375)
     slimeSpeed = 1
 
+    # Initialize slime health
+    slimeHealth = 2
+    slimeAlive = True
+
     # Player invincibility timer and duration
     invincTimer = 0
     invincDuration = 2000
@@ -177,17 +181,22 @@ def runGame():
         )
 
         # Check if player attack hits slime
-        if attacking and not attackHit:
+        if attacking and not attackHit and slimeAlive:
             if attackElapsed >= attackImpactTime:
                 if slimeAttackHitbox.colliderect(slimeHitbox):
                     attackHit = True
+                    slimeHealth -= 1
 
-                # Calculate knockback
-                    knockback = slimePosition - playerPosition
+                    if slimeHealth <= 0:
+                        slimeAlive = False
 
-                    if knockback.length() > 0:
-                        knockback = knockback.normalize()
-                        slimePosition += knockback * 50
+                    else:
+                        # Calculate knockback
+                        knockback = slimePosition - playerPosition
+
+                        if knockback.length() > 0:
+                            knockback = knockback.normalize()
+                            slimePosition += knockback * 50
 
                     # Update slime hitbox
                         slimeHitbox.center = (
@@ -196,7 +205,7 @@ def runGame():
                     )
 
         # Check for slime collision if player not invincible
-        if playerHitbox.colliderect(slimeHitbox) and invincTimer <= 0:
+        if slimeAlive and playerHitbox.colliderect(slimeHitbox) and invincTimer <= 0:
             knockback = playerPosition - slimePosition
 
             if knockback.length() > 0:
@@ -280,7 +289,8 @@ def runGame():
             graphics.drawPlayer(DISPLAYSURF, currentFrames[animationFrame])
 
         # Draw the slime sprite
-        graphics.drawSlime(DISPLAYSURF, currentSlimeFrames[slimeAnimationFrame], slimePosition)
+        if slimeAlive:
+            graphics.drawSlime(DISPLAYSURF, currentSlimeFrames[slimeAnimationFrame], slimePosition)
 
         # Display player health
         font = pygame.font.SysFont("arial", 36)
