@@ -40,6 +40,7 @@ def runGame():
     logic.updatePlayerHitbox(graphics.playerRect, playerHitbox)
 
     slimeHitbox = pygame.Rect(0, 0, 40, 30)
+    slimeAttackHitbox = pygame.Rect(0, 0, 40, 30)
 
     wallRects = [
         pygame.Rect(90, 84, 15, 384), # Left wall
@@ -61,8 +62,11 @@ def runGame():
 
     # Initialize player attack variables
     attacking = False
+    attackHit = False
     attackFrame = 0
     attackTimer = 0
+    attackElapsed = 0
+    attackImpactTime = 400
     currentAttackFrames = graphics.punchDownFrames
 
     # Game loop
@@ -80,8 +84,10 @@ def runGame():
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 if not attacking:
                     attacking = True
+                    attackHit = False
                     attackFrame = 0
                     attackTimer = 0
+                    attackElapsed = 0
 
                 if playerDirection == "up":
                     currentAttackFrames = graphics.punchUpFrames
@@ -120,6 +126,21 @@ def runGame():
 
         logic.movePlayer(graphics.playerRect, playerHitbox, dx, dy, wallRects)
 
+        # Position attack hitbox in front of player
+        slimeAttackHitbox.center = playerHitbox.center
+
+        if playerDirection == "up":
+            slimeAttackHitbox.midbottom = playerHitbox.midtop
+
+        elif playerDirection == "down":
+            slimeAttackHitbox.midtop = playerHitbox.midbottom
+
+        elif playerDirection == "left":
+            slimeAttackHitbox.midright = playerHitbox.midleft
+
+        elif playerDirection == "right":
+            slimeAttackHitbox.midleft = playerHitbox.midright
+
         playerPosition = pygame.Vector2(graphics.playerRect.center)
         direction = playerPosition - slimePosition
 
@@ -154,6 +175,25 @@ def runGame():
             int(slimePosition.y + 24)
 
         )
+
+        # Check if player attack hits slime
+        if attacking and not attackHit:
+            if attackElapsed >= attackImpactTime:
+                if slimeAttackHitbox.colliderect(slimeHitbox):
+                    attackHit = True
+
+                # Calculate knockback
+                    knockback = slimePosition - playerPosition
+
+                    if knockback.length() > 0:
+                        knockback = knockback.normalize()
+                        slimePosition += knockback * 50
+
+                    # Update slime hitbox
+                        slimeHitbox.center = (
+                            int(slimePosition.x + 24),
+                            int(slimePosition.y + 24)
+                    )
 
         # Check for slime collision if player not invincible
         if playerHitbox.colliderect(slimeHitbox) and invincTimer <= 0:
@@ -194,10 +234,11 @@ def runGame():
     # ── Player animation ─────────────────────────────────────────────────────────
         if attacking:
             attackTimer += deltaTime
+            attackElapsed += deltaTime
 
             if attackTimer >= 100:
                 attackFrame += 1
-                attackTimer
+                attackTimer = 0
 
                 # End attack when all frames are completed
                 if attackFrame >= len(currentAttackFrames):
