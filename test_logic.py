@@ -12,6 +12,12 @@ from player import (
     updateAnimation
 )
 
+from enemies import (
+    moveSlime,
+    getSlimeFrames,
+    damageSlime,
+    updateSlimeAnimation
+)
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Fixtures
@@ -405,3 +411,156 @@ class TestUpdateAnimation:
 
         assert result[0] is False
         assert result[3] == 0
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: moveSlime()
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestMoveSlime:
+
+    def test_slime_moves_toward_player(self):
+        """Slime moves closer to player when positions differ."""
+
+        slime_pos = pygame.Vector2(0, 0)
+        player_pos = pygame.Vector2(100, 0)
+
+        new_pos, direction = moveSlime(
+            slime_pos,
+            player_pos,
+            5
+        )
+
+        assert new_pos.x > 0
+        assert direction.x > 0
+
+    def test_slime_does_not_move_when_on_player(self):
+        """Edge case: slime already on player."""
+
+        slime_pos = pygame.Vector2(100, 100)
+        player_pos = pygame.Vector2(100, 100)
+
+        new_pos, direction = moveSlime(
+            slime_pos,
+            player_pos,
+            5
+        )
+
+        assert new_pos == slime_pos
+        assert direction.length() == 0
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: getSlimeFrames()
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestGetSlimeFrames:
+
+    def test_right_direction_returns_right_frames(self):
+        """Positive x direction uses right-facing animation."""
+
+        direction = pygame.Vector2(1, 0)
+
+        assert getSlimeFrames(direction) == graphics.slimeRightFrames
+
+    def test_left_direction_returns_left_frames(self):
+        """Negative x direction uses left-facing animation."""
+
+        direction = pygame.Vector2(-1, 0)
+
+        assert getSlimeFrames(direction) == graphics.slimeLeftFrames
+
+    def test_down_direction_returns_down_frames(self):
+        """Positive y direction uses down animation."""
+
+        direction = pygame.Vector2(0, 1)
+
+        assert getSlimeFrames(direction) == graphics.slimeDownFrames
+
+    def test_up_direction_returns_up_frames(self):
+        """Negative y direction uses up animation."""
+
+        direction = pygame.Vector2(0, -1)
+
+        assert getSlimeFrames(direction) == graphics.slimeUpFrames
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: damageSlime()
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestDamageSlime:
+
+    def test_attack_reduces_slime_health(self):
+        """Successful attack decreases slime health by one."""
+
+        slime_hitbox = pygame.Rect(100, 100, 48, 48)
+        attack_hitbox = pygame.Rect(100, 100, 48, 48)
+
+        result = damageSlime(
+            True,           # attacking
+            False,          # attackHit
+            2,              # slimeHealth
+            True,           # slimeAlive
+            100,            # attackElapsed
+            100,            # attackImpactTime
+            attack_hitbox,
+            slime_hitbox,
+            pygame.Vector2(100, 100),
+            pygame.Vector2(50, 50)
+        )
+
+        assert result[0] is True
+        assert result[1] == 1
+
+    def test_attack_does_not_damage_without_collision(self):
+        """No damage occurs when hitboxes do not overlap."""
+
+        slime_hitbox = pygame.Rect(300, 300, 48, 48)
+        attack_hitbox = pygame.Rect(100, 100, 48, 48)
+
+        result = damageSlime(
+            True,
+            False,
+            2,
+            True,
+            100,
+            100,
+            attack_hitbox,
+            slime_hitbox,
+            pygame.Vector2(300, 300),
+            pygame.Vector2(50, 50)
+        )
+
+        assert result[0] is False
+        assert result[1] == 2
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: updateSlimeAnimation()
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestUpdateSlimeAnimation:
+
+    def test_animation_frame_advances_after_100ms(self):
+        """Animation advances when timer reaches threshold."""
+
+        timer, frame = updateSlimeAnimation(
+            90,
+            0,
+            20
+        )
+
+        assert timer == 0
+        assert frame == 1
+
+    def test_animation_timer_increases_under_threshold(self):
+        """Timer increases without changing frame below threshold."""
+
+        timer, frame = updateSlimeAnimation(
+            20,
+            0,
+            30
+        )
+
+        assert timer == 50
+        assert frame == 0
