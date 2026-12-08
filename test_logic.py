@@ -1,10 +1,15 @@
-import pygame
-import pytest
+import pygame, pytest, graphics
 
 from logic import (
     isWallCollision,
     updatePlayerHitbox,
     movePlayer
+)
+
+from player import ( 
+    getMovement,
+    startAttack,
+    updateAnimation
 )
 
 
@@ -28,6 +33,16 @@ def player_hitbox():
 def wall():
     """Generic wall rectangle."""
     return pygame.Rect(300, 300, 50, 50)
+
+@pytest.fixture
+def no_keys():
+    """No movement keys pressed."""
+    return {
+        pygame.K_w: False,
+        pygame.K_s: False,
+        pygame.K_a: False,
+        pygame.K_d: False,
+    }
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -196,3 +211,197 @@ class TestMovePlayer:
         )
 
         assert (player_rect.x, player_rect.y) == start_position
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: getMovement()
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestGetMovement:
+
+    def test_move_up(self):
+        """W key moves player upward."""
+        keys = {
+            pygame.K_w: True,
+            pygame.K_s: False,
+            pygame.K_a: False,
+            pygame.K_d: False,
+        }
+
+        dx, dy, _, direction = getMovement(
+            keys,
+            graphics.walkDownFrames,
+            "down"
+        )
+
+        assert dx == 0
+        assert dy == -5
+        assert direction == "up"
+
+    def test_move_down(self):
+        """S key moves player downward."""
+        keys = {
+            pygame.K_w: False,
+            pygame.K_s: True,
+            pygame.K_a: False,
+            pygame.K_d: False,
+        }
+
+        dx, dy, _, direction = getMovement(
+            keys,
+            graphics.walkDownFrames,
+            "up"
+        )
+
+        assert dx == 0
+        assert dy == 5
+        assert direction == "down"
+
+    def test_move_left(self):
+        """A key moves player left."""
+        keys = {
+            pygame.K_w: False,
+            pygame.K_s: False,
+            pygame.K_a: True,
+            pygame.K_d: False,
+        }
+
+        dx, dy, _, direction = getMovement(
+            keys,
+            graphics.walkDownFrames,
+            "down"
+        )
+
+        assert dx == -5
+        assert dy == 0
+        assert direction == "left"
+
+    def test_move_right(self):
+        """D key moves player right."""
+        keys = {
+            pygame.K_w: False,
+            pygame.K_s: False,
+            pygame.K_a: False,
+            pygame.K_d: True,
+        }
+
+        dx, dy, _, direction = getMovement(
+            keys,
+            graphics.walkDownFrames,
+            "down"
+        )
+
+        assert dx == 5
+        assert dy == 0
+        assert direction == "right"
+
+    def test_no_keys_pressed(self, no_keys):
+        """No movement occurs when all keys are released."""
+        dx, dy, _, direction = getMovement(
+            no_keys,
+            graphics.walkDownFrames,
+            "down"
+        )
+
+        assert dx == 0
+        assert dy == 0
+        assert direction == "down"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: startAttack()
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestStartAttack:
+
+    def test_start_attack_sets_attacking_true(self):
+        """Starting an attack enables attack mode."""
+
+        result = startAttack(
+            False,
+            True,
+            5,
+            50,
+            50,
+            "down",
+            []
+        )
+
+        attacking = result[0]
+
+        assert attacking is True
+
+    def test_start_attack_resets_attack_values(self):
+        """Starting an attack resets attack state values."""
+
+        result = startAttack(
+            False,
+            True,
+            4,
+            25,
+            75,
+            "down",
+            []
+        )
+
+        assert result[1] is False
+        assert result[2] == 0
+        assert result[3] == 0
+        assert result[4] == 0
+
+    def test_start_attack_selects_up_frames(self):
+        """Up direction selects punchUpFrames."""
+
+        result = startAttack(
+            False,
+            False,
+            0,
+            0,
+            0,
+            "up",
+            None
+        )
+
+        assert result[5] == graphics.punchUpFrames
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: updateAnimation()
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestUpdateAnimation:
+
+    def test_attack_timer_increases(self):
+        """Attack timer and elapsed time increase during attack."""
+
+        result = updateAnimation(
+            True,       # attacking
+            0,          # attackTimer
+            0,          # attackElapsed
+            0,          # attackFrame
+            [1, 2, 3],  # currentAttackFrames
+            50,         # deltaTime
+            0, 0,       # dx, dy
+            0, 0,       # animationTimer, animationFrame
+            []          # currentFrames
+        )
+
+        assert result[1] == 50
+        assert result[2] == 50
+
+    def test_attack_ends_after_last_frame(self):
+        """Attack ends after final attack frame is reached."""
+
+        result = updateAnimation(
+            True,
+            90,
+            100,
+            2,
+            [1, 2, 3],
+            20,
+            0,
+            0,
+            0,
+            0,
+            []
+        )
+
+        assert result[0] is False
+        assert result[3] == 0
