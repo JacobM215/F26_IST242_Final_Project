@@ -1,4 +1,4 @@
-import pygame, sys, random, graphics, logic
+import pygame, sys, random, graphics, logic, player
 
 from constants import FPS, WINDOWWIDTH, WINDOWHEIGHT, DARKGRAY
 
@@ -78,55 +78,23 @@ def runGame():
         deltaTime = FPSCLOCK.tick(FPS)
 
         # Update invincibility timer
-        if invincTimer > 0:
-            invincTimer -= deltaTime
+        invincTimer = player.updateInvincibility(invincTimer, deltaTime)
 
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 terminate()
 
             elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                if not attacking:
-                    attacking = True
-                    attackHit = False
-                    attackFrame = 0
-                    attackTimer = 0
-                    attackElapsed = 0
-
-                if playerDirection == "up":
-                    currentAttackFrames = graphics.punchUpFrames
-                elif playerDirection == "down":
-                    currentAttackFrames = graphics.punchDownFrames
-                elif playerDirection == "left":
-                    currentAttackFrames = graphics.punchLeftFrames
-                elif playerDirection == "right":
-                    currentAttackFrames = graphics.punchRightFrames
+                (attacking, attackHit, attackFrame, attackTimer, attackElapsed, currentAttackFrames) = player.startAttack(
+                    attacking, attackHit, attackFrame, attackTimer, attackElapsed, playerDirection, currentAttackFrames
+                )
 
         keys = pygame.key.get_pressed()
 
     # ── Player movement ──────────────────────────────────────────────────────────
-        dx = 0
-        dy = 0
-
-        if keys[pygame.K_w]:
-            dy = -5  # Move player up
-            currentFrames = graphics.walkUpFrames
-            playerDirection = "up"
-    
-        elif keys[pygame.K_s]:
-            dy = 5  # Move player down
-            currentFrames = graphics.walkDownFrames
-            playerDirection = "down"
-        
-        if keys[pygame.K_a]:
-            dx = -5  # Move player left
-            currentFrames = graphics.walkLeftFrames
-            playerDirection = "left"
-    
-        elif keys[pygame.K_d]:
-            dx = 5  # Move player right
-            currentFrames = graphics.walkRightFrames
-            playerDirection = "right"
+        dx, dy, currentFrames, playerDirection = player.getMovement(
+            keys, currentFrames, playerDirection
+        )
 
         logic.movePlayer(graphics.playerRect, playerHitbox, dx, dy, wallRects)
 
@@ -238,10 +206,10 @@ def runGame():
                     int(knockback.y * 50),
                     wallRects
                 )
-            playerHealth -= 1
 
-            # Start player invincbility
-            invincTimer = invincDuration
+            playerHealth, invincTimer = player.takeDamage(
+                playerHealth, invincDuration
+            )
 
         # Check if player health is 0
         if playerHealth <= 0:
@@ -260,29 +228,9 @@ def runGame():
             terminate()
     
     # ── Player animation ─────────────────────────────────────────────────────────
-        if attacking:
-            attackTimer += deltaTime
-            attackElapsed += deltaTime
-
-            if attackTimer >= 100:
-                attackFrame += 1
-                attackTimer = 0
-
-                # End attack when all frames are completed
-                if attackFrame >= len(currentAttackFrames):
-                    attacking = False
-                    attackFrame = 0
-        
-        elif dx != 0 or dy != 0:
-            animationTimer += deltaTime
-
-            if animationTimer >= 100:
-                animationFrame = (animationFrame + 1) % len(currentFrames)
-                animationTimer =0
-
-        else:
-            animationFrame = 0
-            animationTimer = 0
+        (attacking, attackTimer, attackElapsed, attackFrame, animationTimer, animationFrame) = player.updateAnimation(
+           attacking, attackTimer, attackElapsed, attackFrame, currentAttackFrames, deltaTime, dx, dy, animationTimer, animationFrame, currentFrames 
+        )
 
     # ── Slime animation ──────────────────────────────────────────────────────────
         slimeAnimationTimer += deltaTime
