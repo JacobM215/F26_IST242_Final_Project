@@ -1,4 +1,4 @@
-import pygame, sys, random, graphics, logic, player
+import pygame, sys, random, graphics, logic, player, enemies
 
 from constants import FPS, WINDOWWIDTH, WINDOWHEIGHT, DARKGRAY
 
@@ -114,32 +114,12 @@ def runGame():
             slimeAttackHitbox.midleft = playerHitbox.midright
 
         playerPosition = pygame.Vector2(graphics.playerRect.center)
-        direction = playerPosition - slimePosition
 
-        # Move the slime towards the player
-        if direction.length() > 0:
-            direction = direction.normalize()
-            slimePosition += direction * slimeSpeed
+        slimePosition, direction = enemies.moveSlime(
+            slimePosition, playerPosition, slimeSpeed
+        )
 
-        # Determine if the player is more hoizontal or vertical
-        if abs(direction.x) > abs(direction.y):
-
-            # Player is farther to the right of the slime
-            if direction.x > 0:
-                currentSlimeFrames = graphics.slimeRightFrames
-
-        # Player is father to the left of the slime
-            else:
-                currentSlimeFrames = graphics.slimeLeftFrames
-
-        # Player is farther vertically from the slime
-        else:
-            if direction.y > 0:
-                currentSlimeFrames = graphics.slimeDownFrames
-
-            # Player is above the slime
-            else:
-                currentSlimeFrames = graphics.slimeUpFrames
+        currentSlimeFrames = enemies.getSlimeFrames(direction)
 
         # Update slime hitbox to follow its position
         slimeHitbox.center = (
@@ -148,48 +128,9 @@ def runGame():
 
         )
 
-        # Check if player attack hits slime
-        if attacking and not attackHit and slimeAlive:
-            if attackElapsed >= attackImpactTime:
-                if slimeAttackHitbox.colliderect(slimeHitbox):
-                    attackHit = True
-                    slimeHealth -= 1
-
-                    if slimeHealth <= 0:
-                        # Spawn a new slime
-                        slimePosition = pygame.Vector2(
-                            random.randint(120, 640),
-                            random.randint(190, 440)
-                        )
-
-                        # Slime cannot spawn too close to player
-                        while slimePosition.distance_to(playerPosition) < 150:
-                            slimePosition = pygame.Vector2(
-                                random.randint(120, 640),
-                                random.randint(190, 440)
-                            )
-                        slimeHealth = 2
-                        slimeAlive = True
-
-                        # Update slime hitbox
-                        slimeHitbox.center = (
-                            int(slimePosition.x + 24),
-                            int(slimePosition.y + 24)
-                        )
-                                            
-                    else:
-                        # Calculate knockback
-                        knockback = slimePosition - playerPosition
-
-                        if knockback.length() > 0:
-                            knockback = knockback.normalize()
-                            slimePosition += knockback * 50
-
-                    # Update slime hitbox
-                        slimeHitbox.center = (
-                            int(slimePosition.x + 24),
-                            int(slimePosition.y + 24)
-                    )
+        attackHit, slimeHealth, slimePosition, slimeAlive, slimeHitbox = enemies.damageSlime(
+            attacking, attackHit, slimeHealth, slimeAlive, attackElapsed, attackImpactTime, slimeAttackHitbox, slimeHitbox, slimePosition, playerPosition
+        )
 
         # Check for slime collision if player not invincible
         if slimeAlive and playerHitbox.colliderect(slimeHitbox) and invincTimer <= 0:
@@ -233,11 +174,9 @@ def runGame():
         )
 
     # ── Slime animation ──────────────────────────────────────────────────────────
-        slimeAnimationTimer += deltaTime
-
-        if slimeAnimationTimer >= 100:
-            slimeAnimationFrame = (slimeAnimationFrame + 1) % len(graphics.slimeDownFrames)
-            slimeAnimationTimer = 0
+        (slimeAnimationTimer, slimeAnimationFrame) = enemies.updateSlimeAnimation(
+            slimeAnimationTimer, slimeAnimationFrame, deltaTime
+        )
 
     # ── Draw dungeon ─────────────────────────────────────────────────────────────   
         # Fill the background with DARKGRAY
