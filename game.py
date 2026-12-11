@@ -64,6 +64,9 @@ def runGame():
     # Initialize player health
     playerHealth = 3
 
+    # Initialize score
+    score = 0
+
     # Initialize player attack variables
     attacking = False
     attackHit = False
@@ -127,6 +130,14 @@ def runGame():
             int(slimePosition.y + 24)
 
         )
+
+        previousSlimeHealth = slimeHealth
+
+        if attacking and not attackHit and slimeAlive:
+            if attackElapsed >= attackImpactTime:
+                if slimeAttackHitbox.colliderect(slimeHitbox):
+                    if slimeHealth == 1:
+                        score += 1
 
         attackHit, slimeHealth, slimePosition, slimeAlive, slimeHitbox = enemies.damageSlime(
             attacking, attackHit, slimeHealth, slimeAlive, attackElapsed, attackImpactTime, slimeAttackHitbox, slimeHitbox, slimePosition, playerPosition
@@ -202,6 +213,11 @@ def runGame():
         font = pygame.font.SysFont("arial", 36)
         healthText = font.render(f"Health: {playerHealth}", True, (255, 255, 255))
         DISPLAYSURF.blit(healthText, (20, 20))
+
+        # Display player score
+        font = pygame.font.SysFont("arial", 36)
+        scoreText = font.render (f"Score: {score}", True, (255, 255, 255))
+        DISPLAYSURF.blit(scoreText, (640, 20))
 
         # Update the display
         pygame.display.update()
