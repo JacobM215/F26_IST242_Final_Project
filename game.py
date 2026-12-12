@@ -15,6 +15,9 @@ def terminate():
 def runGame():
     global FPSCLOCK, DISPLAYSURF
 
+    print(logic.__file__)
+    print(hasattr(logic, "loadHighscore"))
+
     # Initialize pygame
     pygame.init()
 
@@ -66,6 +69,7 @@ def runGame():
 
     # Initialize score
     score = 0
+    highscore = logic.loadHighscore()
 
     # Initialize player attack variables
     attacking = False
@@ -138,6 +142,10 @@ def runGame():
                 if slimeAttackHitbox.colliderect(slimeHitbox):
                     if slimeHealth == 1:
                         score += 1
+
+        if score > highscore:
+            highscore = score
+            logic.saveHighscore(highscore)
 
         attackHit, slimeHealth, slimePosition, slimeAlive, slimeHitbox = enemies.damageSlime(
             attacking, attackHit, slimeHealth, slimeAlive, attackElapsed, attackImpactTime, slimeAttackHitbox, slimeHitbox, slimePosition, playerPosition
@@ -214,10 +222,15 @@ def runGame():
         healthText = font.render(f"Health: {playerHealth}", True, (255, 255, 255))
         DISPLAYSURF.blit(healthText, (20, 20))
 
+        # Display player high score
+        font = pygame.font.SysFont("arial", 36)
+        highscoreText = font.render (f"High Score: {highscore}", True, (255, 255, 255))
+        DISPLAYSURF.blit(highscoreText, (525, 20))
+
         # Display player score
         font = pygame.font.SysFont("arial", 36)
         scoreText = font.render (f"Score: {score}", True, (255, 255, 255))
-        DISPLAYSURF.blit(scoreText, (640, 20))
+        DISPLAYSURF.blit(scoreText, (525, 60))
 
         # Update the display
         pygame.display.update()
