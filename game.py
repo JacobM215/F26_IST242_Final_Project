@@ -15,9 +15,6 @@ def terminate():
 def runGame():
     global FPSCLOCK, DISPLAYSURF
 
-    print(logic.__file__)
-    print(hasattr(logic, "loadHighscore"))
-
     # Initialize pygame
     pygame.init()
 
@@ -79,6 +76,12 @@ def runGame():
     attackElapsed = 0
     attackImpactTime = 400
     currentAttackFrames = graphics.punchDownFrames
+
+    # Initialize player hit
+    hitAnimationFrame = 0
+    hitAnimationTimer = 0
+    hitAnimationPlaying = False
+    currentHitFrames = player.graphics.hitDownFrames
 
     # Game loop
     while True:
@@ -169,7 +172,14 @@ def runGame():
 
             playerHealth, invincTimer = player.takeDamage(
                 playerHealth, invincDuration
+
             )
+
+            # Start player hit animation
+            hitAnimationPlaying = True
+            hitAnimationFrame = 0
+            hitAnimationTimer = 0
+            currentHitFrames = player.getHitFrames(playerDirection)
 
         # Check if player health is 0
         if playerHealth <= 0:
@@ -192,6 +202,10 @@ def runGame():
            attacking, attackTimer, attackElapsed, attackFrame, currentAttackFrames, deltaTime, dx, dy, animationTimer, animationFrame, currentFrames 
         )
 
+        hitAnimationPlaying, hitAnimationTimer, hitAnimationFrame = player.updateHitAnimation(
+            hitAnimationPlaying, hitAnimationTimer, hitAnimationFrame, currentHitFrames, deltaTime
+        )
+
     # ── Slime animation ──────────────────────────────────────────────────────────
         (slimeAnimationTimer, slimeAnimationFrame) = enemies.updateSlimeAnimation(
             slimeAnimationTimer, slimeAnimationFrame, deltaTime
@@ -208,7 +222,9 @@ def runGame():
         graphics.drawWallTile(DISPLAYSURF)
 
         # Draw the player sprite
-        if attacking:
+        if hitAnimationPlaying:
+            graphics.drawPlayer(DISPLAYSURF, currentHitFrames[hitAnimationFrame])       
+        elif attacking:
             graphics.drawPlayer(DISPLAYSURF, currentAttackFrames[attackFrame])
         else:
             graphics.drawPlayer(DISPLAYSURF, currentFrames[animationFrame])

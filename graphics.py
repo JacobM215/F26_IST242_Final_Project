@@ -68,6 +68,25 @@ punchRightFrames = loadAnimation(
     'assets/player/attack/16x16 punch_side.json'
 )
 
+hitDownFrames = loadAnimation(
+    'assets/player/hit/16x16 hit_down.png',
+    'assets/player/hit/16x16 hit_down.json'
+)
+
+hitUpFrames = loadAnimation(
+    'assets/player/hit/16x16 hit_up.png',
+    'assets/player/hit/16x16 hit_up.json'
+)
+
+hitRightFrames = loadAnimation(
+    'assets/player/hit/16x16 hit_side.png',
+    'assets/player/hit/16x16 hit_side.json'
+)
+
+hitLeftFrames = [pygame.transform.flip(frame, True, False)
+                   for frame in hitRightFrames 
+                ]
+
 slimeDownFrames = loadAnimation(
     'assets/slime/slime_down.png',
     'assets/slime/slime_down.json'

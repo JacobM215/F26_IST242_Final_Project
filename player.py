@@ -27,6 +27,22 @@ def getMovement(keys, currentFrames, playerDirection):
 
     return dx, dy, currentFrames, playerDirection
 
+def getHitFrames(playerDirection):
+    """Determine the animation based on where the player got hit."""
+    if playerDirection == "down":
+        currentHitFrames = graphics.hitDownFrames
+
+    elif playerDirection == "up":
+        currentHitFrames = graphics.hitUpFrames
+
+    elif playerDirection == "left":
+        currentHitFrames = graphics.hitLeftFrames
+
+    elif playerDirection == "right":
+        currentHitFrames = graphics.hitRightFrames
+
+    return currentHitFrames
+
 def startAttack(attacking, attackHit, attackFrame, attackTimer, attackElapsed, playerDirection, currentAttackFrames):
     """Start a player attack and select the attack animation based on direction."""
     if not attacking:
@@ -74,6 +90,21 @@ def updateAnimation(attacking, attackTimer, attackElapsed, attackFrame, currentA
         animationTimer = 0
 
     return attacking, attackTimer, attackElapsed, attackFrame, animationTimer, animationFrame
+
+def updateHitAnimation(hitAnimationPlaying, hitAnimationTimer, hitAnimationFrame, currentHitFrames, deltaTime):
+    """Update the player's hit animation."""
+    if hitAnimationPlaying:
+        hitAnimationTimer += deltaTime
+
+        if hitAnimationTimer >= 50:
+            hitAnimationFrame += 1
+            hitAnimationTimer = 0
+
+            if hitAnimationFrame >= len(currentHitFrames):
+                hitAnimationFrame = 0
+                hitAnimationPlaying = False
+
+    return hitAnimationPlaying, hitAnimationTimer, hitAnimationFrame
 
 def updateInvincibility(invincTimer, deltaTime):
     """Update the player's invincibilty timer."""
