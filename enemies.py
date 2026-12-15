@@ -1,5 +1,28 @@
 import pygame, random, graphics
 
+def createSlime(playerPosition):
+
+    slimePosition = getSlimeSpawnPosition(playerPosition)
+
+    slime = {
+        "position": slimePosition,
+        "health": 2,
+        "alive": True,
+        "respawnTimer": 0,
+        "animationFrame": 0,
+        "animationTimer": 0,
+        "currentFrames": graphics.slimeDownFrames,
+        "attackHit": False,
+        "hitbox": pygame.Rect(0, 0, 40, 30)
+    }
+
+    slime["hitbox"].center = (
+        int(slimePosition.x + 24),
+        int(slimePosition.y + 24)
+    ) 
+  
+    return slime
+
 def moveSlime(slimePosition, playerPosition, slimeSpeed):
     """Move the slime towards the player's position."""
     direction = playerPosition - slimePosition

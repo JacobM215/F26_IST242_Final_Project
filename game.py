@@ -1,4 +1,4 @@
-import pygame, sys, random, graphics, logic, player, enemies
+import pygame, sys, graphics, logic, player, enemies
 
 from constants import FPS, WINDOWWIDTH, WINDOWHEIGHT, DARKGRAY
 
@@ -46,22 +46,8 @@ def runGame():
         pygame.Rect(112, 456, 576, 96), # Bottom wall
         
     ]
-
-    slimes = [
-        {
-            "position": pygame.Vector2(375, 375),
-            "health": 2,
-            "alive": True,
-            "respawnTimer": 0,
-            "animationFrame": 0,
-            "animationTimer": 0,
-            "currentFrames": graphics.slimeDownFrames,
-            "attackHit": False,
-            "hitbox": pygame.Rect(0, 0, 40, 30)
-        }
-    ]
-
-    # 
+   
+    # Initialize slime movement speed and respawn delay
     slimeSpeed = 1
     slimeRespawnDelay = 3000
 
@@ -71,6 +57,14 @@ def runGame():
 
     # Initialize player health
     playerHealth = 3
+
+    # Initialize player position
+    playerPosition = pygame.Vector2(graphics.playerRect.center)
+
+    #Initialize slimes
+    slimes = [
+        enemies.createSlime(playerPosition)
+    ]
 
     # Initialize score
     score = 0
@@ -107,8 +101,8 @@ def runGame():
                     attacking, attackHit, attackFrame, attackTimer, attackElapsed, playerDirection, currentAttackFrames
                 )
 
-            for slime in slimes:
-                slime["attackHit"] = False
+                for slime in slimes:
+                    slime["attackHit"] = False
 
         keys = pygame.key.get_pressed()
 
@@ -172,6 +166,11 @@ def runGame():
         if score > highscore:
             highscore = score
             logic.saveHighscore(highscore)
+
+        maxSlimes = (score // 5) + 1
+
+        while len(slimes) < maxSlimes:
+            slimes.append(enemies.createSlime(playerPosition))
 
         # Check for slime collision if player not invincible
         for slime in slimes:
