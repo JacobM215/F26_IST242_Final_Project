@@ -64,20 +64,25 @@ def updateSlimeAnimation(slimeAnimationTimer, slimeAnimationFrame, deltaTime):
 
     return slimeAnimationTimer, slimeAnimationFrame
 
-def respawnSlime(slimePosition, slimeHealth, playerPosition):
-    """Give slime a new position and respawn."""
-
+def getSlimeSpawnPosition (playerPosition):
+    """Generate slime position away from player."""
     slimePosition = pygame.Vector2(
-        random.randint(120, 640),
-        random.randint(190, 440)
+            random.randint(120, 640),
+            random.randint(190, 440)
     )
-
+    
     while slimePosition.distance_to(playerPosition) < 150:
         slimePosition = pygame.Vector2(
             random.randint(120, 640),
             random.randint(190, 440)
-    )
+        )
 
+    return slimePosition
+
+def respawnSlime(slimePosition, slimeHealth, playerPosition):
+    """Give slime a new position and respawn."""
+
+    slimePosition = getSlimeSpawnPosition(playerPosition)
     slimeHealth = 2
     slimeAlive = True
 

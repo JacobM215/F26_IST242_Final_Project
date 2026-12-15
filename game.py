@@ -29,8 +29,6 @@ def runGame():
 
     animationFrame = 0  # Initialize the animation frame index
     animationTimer = 0  # Initialize a timer to control the animation speed
-    slimeAnimationFrame = 0 # Initialize slime animation frame
-    slimeAnimationTimer = 0 # Initialize slime animation timer
     currentFrames = graphics.walkDownFrames
 
     # Track the player's direction
@@ -39,7 +37,6 @@ def runGame():
     playerHitbox = pygame.Rect(0, 0, 40, 30)
     logic.updatePlayerHitbox(graphics.playerRect, playerHitbox)
 
-    slimeHitbox = pygame.Rect(0, 0, 40, 30)
     slimeAttackHitbox = pygame.Rect(0, 0, 40, 30)
 
     wallRects = [
@@ -50,15 +47,22 @@ def runGame():
         
     ]
 
-    slimePosition = pygame.Vector2(375, 375)
+    slimes = [
+        {
+            "position": pygame.Vector2(375, 375),
+            "health": 2,
+            "alive": True,
+            "respawnTimer": 0,
+            "animationFrame": 0,
+            "animationTimer": 0,
+            "currentFrames": graphics.slimeDownFrames,
+            "attackHit": False,
+            "hitbox": pygame.Rect(0, 0, 40, 30)
+        }
+    ]
+
+    # 
     slimeSpeed = 1
-
-    # Initialize slime health
-    slimeHealth = 2
-    slimeAlive = True
-
-    # Initialize slime respawn timer
-    slimeRespawnTimer = 0
     slimeRespawnDelay = 3000
 
     # Player invincibility timer and duration
@@ -91,17 +95,6 @@ def runGame():
     while True:
         deltaTime = FPSCLOCK.tick(FPS)
 
-        # Update slime respawn timer
-        if not slimeAlive:
-            slimeRespawnTimer += deltaTime
-
-            if slimeRespawnTimer >= slimeRespawnDelay:
-                slimePosition, slimeHealth, slimeAlive = enemies.respawnSlime(
-                    slimePosition, slimeHealth, playerPosition
-                )
-
-                slimeRespawnTimer = 0
-
         # Update invincibility timer
         invincTimer = player.updateInvincibility(invincTimer, deltaTime)
 
@@ -113,6 +106,9 @@ def runGame():
                 (attacking, attackHit, attackFrame, attackTimer, attackElapsed, currentAttackFrames) = player.startAttack(
                     attacking, attackHit, attackFrame, attackTimer, attackElapsed, playerDirection, currentAttackFrames
                 )
+
+            for slime in slimes:
+                slime["attackHit"] = False
 
         keys = pygame.key.get_pressed()
 
@@ -140,61 +136,69 @@ def runGame():
 
         playerPosition = pygame.Vector2(graphics.playerRect.center)
 
-        slimePosition, direction = enemies.moveSlime(
-            slimePosition, playerPosition, slimeSpeed
-        )
+        for slime in slimes:
+            if not slime["alive"]:
+                slime["respawnTimer"] += deltaTime
+        
+                if slime["respawnTimer"] >= slimeRespawnDelay:
+                    ( slime["position"], slime["health"], slime["alive"]) = enemies.respawnSlime(slime["position"], slime["health"], playerPosition)
 
-        currentSlimeFrames = enemies.getSlimeFrames(direction)
+                    slime["respawnTimer"] = 0
+                    slime["attackHit"] = False
 
-        # Update slime hitbox to follow its position
-        slimeHitbox.center = (
-            int(slimePosition.x + 24),
-            int(slimePosition.y + 24)
+        for slime in slimes:
+            if slime["alive"]:
+                previousSlimeHealth = slime["health"]
 
-        )
+                slime["position"], direction = enemies.moveSlime(
+                    slime["position"], playerPosition, slimeSpeed
+                )
 
-        previousSlimeHealth = slimeHealth
+                slime["currentFrames"] = enemies.getSlimeFrames(direction)
 
-        if attacking and not attackHit and slimeAlive:
-            if attackElapsed >= attackImpactTime:
-                if slimeAttackHitbox.colliderect(slimeHitbox):
-                    if slimeHealth == 1:
-                        score += 1
+                slime["hitbox"].center = (
+                    int(slime["position"].x + 24),
+                    int(slime["position"].y + 24)
+                )
+                (
+                
+                    slime["attackHit"], slime["health"], slime["position"], slime["alive"], slime["hitbox"] ) = enemies.damageSlime(
+                    attacking, slime["attackHit"], slime["health"], slime["alive"], attackElapsed, attackImpactTime, slimeAttackHitbox, slime["hitbox"], slime["position"], playerPosition
+                )
+
+                if previousSlimeHealth > 0 and slime["health"] <= 0:
+                    score += 1
 
         if score > highscore:
             highscore = score
             logic.saveHighscore(highscore)
 
-        attackHit, slimeHealth, slimePosition, slimeAlive, slimeHitbox = enemies.damageSlime(
-            attacking, attackHit, slimeHealth, slimeAlive, attackElapsed, attackImpactTime, slimeAttackHitbox, slimeHitbox, slimePosition, playerPosition
-        )
-
         # Check for slime collision if player not invincible
-        if slimeAlive and playerHitbox.colliderect(slimeHitbox) and invincTimer <= 0:
-            knockback = playerPosition - slimePosition
+        for slime in slimes:
+            if slime["alive"] and playerHitbox.colliderect(slime["hitbox"]) and invincTimer <= 0:
+                knockback = playerPosition - slime["position"]
 
-            if knockback.length() > 0:
-                knockback = knockback.normalize()
+                if knockback.length() > 0:
+                    knockback = knockback.normalize()
 
-                # Check for wall collisions
-                logic.movePlayer(
-                    graphics.playerRect,
-                    playerHitbox,
-                    int(knockback.x * 50),
-                    int(knockback.y * 50),
-                    wallRects
+                    # Check for wall collisions
+                    logic.movePlayer(
+                        graphics.playerRect,
+                        playerHitbox,
+                        int(knockback.x * 50),
+                        int(knockback.y * 50),
+                        wallRects
+                    )
+
+                playerHealth, invincTimer = player.takeDamage(
+                    playerHealth, invincDuration
                 )
 
-            playerHealth, invincTimer = player.takeDamage(
-                playerHealth, invincDuration
-
-            )
-
-            # Start player hit animation
-            hitAnimationPlaying = True
-            hitAnimationFrame = 0
-            hitAnimationTimer = 0
-            currentHitFrames = player.getHitFrames(playerDirection)
+                # Start player hit animation
+                hitAnimationPlaying = True
+                hitAnimationFrame = 0
+                hitAnimationTimer = 0
+                currentHitFrames = player.getHitFrames(playerDirection)
 
         # Check if player health is 0
         if playerHealth <= 0:
@@ -222,8 +226,10 @@ def runGame():
         )
 
     # ── Slime animation ──────────────────────────────────────────────────────────
-        (slimeAnimationTimer, slimeAnimationFrame) = enemies.updateSlimeAnimation(
-            slimeAnimationTimer, slimeAnimationFrame, deltaTime
+        for slime in slimes:
+            if slime["alive"]:
+                slime["animationTimer"], slime["animationFrame"] = enemies.updateSlimeAnimation(
+                    slime["animationTimer"], slime["animationFrame"], deltaTime
         )
 
     # ── Draw dungeon ─────────────────────────────────────────────────────────────   
@@ -245,8 +251,9 @@ def runGame():
             graphics.drawPlayer(DISPLAYSURF, currentFrames[animationFrame])
 
         # Draw the slime sprite
-        if slimeAlive:
-            graphics.drawSlime(DISPLAYSURF, currentSlimeFrames[slimeAnimationFrame], slimePosition)
+        for slime in slimes:
+            if slime["alive"]:
+                graphics.drawSlime(DISPLAYSURF, slime["currentFrames"][slime["animationFrame"]], slime["position"])
 
         # Display player health
         font = pygame.font.SysFont("arial", 36)
