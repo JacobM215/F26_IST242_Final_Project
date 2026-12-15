@@ -35,20 +35,8 @@ def damageSlime(attacking, attackHit, slimeHealth, slimeAlive, attackElapsed, at
                 slimeHealth -= 1
 
                 if slimeHealth <= 0:
-                    # Spawn a new slime
-                    slimePosition = pygame.Vector2(
-                        random.randint(120, 640),
-                        random.randint(190, 440)
-                    )
-
-                    # Slime cannot spawn too close to player
-                    while slimePosition.distance_to(playerPosition) < 150:
-                        slimePosition = pygame.Vector2(
-                            random.randint(120, 640),
-                            random.randint(190, 440)
-                        )
-                    slimeHealth = 2
-                    slimeAlive = True
+                    slimeHealth = 0
+                    slimeAlive = False
 
                     # Update slime hitbox
                     slimeHitbox.center = (
@@ -63,12 +51,6 @@ def damageSlime(attacking, attackHit, slimeHealth, slimeAlive, attackElapsed, at
                     if knockback.length() > 0:
                         knockback = knockback.normalize()
                         slimePosition += knockback * 50
-
-                    # Update slime hitbox
-                    slimeHitbox.center = (
-                        int(slimePosition.x + 24),
-                        int(slimePosition.y + 24)
-                )
         
     return attackHit, slimeHealth, slimePosition, slimeAlive, slimeHitbox
 
@@ -81,3 +63,22 @@ def updateSlimeAnimation(slimeAnimationTimer, slimeAnimationFrame, deltaTime):
         slimeAnimationTimer = 0
 
     return slimeAnimationTimer, slimeAnimationFrame
+
+def respawnSlime(slimePosition, slimeHealth, playerPosition):
+    """Give slime a new position and respawn."""
+
+    slimePosition = pygame.Vector2(
+        random.randint(120, 640),
+        random.randint(190, 440)
+    )
+
+    while slimePosition.distance_to(playerPosition) < 150:
+        slimePosition = pygame.Vector2(
+            random.randint(120, 640),
+            random.randint(190, 440)
+    )
+
+    slimeHealth = 2
+    slimeAlive = True
+
+    return slimePosition, slimeHealth, slimeAlive

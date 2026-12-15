@@ -57,6 +57,10 @@ def runGame():
     slimeHealth = 2
     slimeAlive = True
 
+    # Initialize slime respawn timer
+    slimeRespawnTimer = 0
+    slimeRespawnDelay = 3000
+
     # Player invincibility timer and duration
     invincTimer = 0
     invincDuration = 2000
@@ -86,6 +90,17 @@ def runGame():
     # Game loop
     while True:
         deltaTime = FPSCLOCK.tick(FPS)
+
+        # Update slime respawn timer
+        if not slimeAlive:
+            slimeRespawnTimer += deltaTime
+
+            if slimeRespawnTimer >= slimeRespawnDelay:
+                slimePosition, slimeHealth, slimeAlive = enemies.respawnSlime(
+                    slimePosition, slimeHealth, playerPosition
+                )
+
+                slimeRespawnTimer = 0
 
         # Update invincibility timer
         invincTimer = player.updateInvincibility(invincTimer, deltaTime)
