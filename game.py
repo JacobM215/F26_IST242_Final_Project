@@ -47,8 +47,7 @@ def runGame():
         
     ]
    
-    # Initialize slime movement speed and respawn delay
-    slimeSpeed = 1
+    # Initialize slime respawn delay
     slimeRespawnDelay = 3000
 
     # Player invincibility timer and duration
@@ -139,6 +138,11 @@ def runGame():
                         slime["position"], slime["health"], playerPosition
                         )
 
+                    if slime["type"] == "blue":
+                        slime["speed"] = 0.75
+                    else:
+                        slime["speed"]
+
                     slime["respawnTimer"] = 0
                     slime["attackHit"] = False
 
@@ -147,7 +151,7 @@ def runGame():
                 previousSlimeHealth = slime["health"]
 
                 slime["position"], direction = enemies.moveSlime(
-                    slime["position"], playerPosition, slimeSpeed
+                    slime["position"], playerPosition, slime["speed"]
                 )
 
                 slime["currentFrames"] = enemies.getSlimeFrames(direction, slime["type"])

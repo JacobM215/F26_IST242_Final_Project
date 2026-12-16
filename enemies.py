@@ -7,7 +7,8 @@ def createSlime(playerPosition):
     blueSlime = {
         "type": "blue",
         "position": slimePosition,
-        "health": 2,
+        "health": 3,
+        "speed": 0.75,
         "alive": True,
         "respawnTimer": 0,
         "animationFrame": 0,
@@ -26,6 +27,7 @@ def createSlime(playerPosition):
         "type": "green",
         "position": slimePosition,
         "health": 2,
+        "speed": 1,
         "alive": True,
         "respawnTimer": 0,
         "animationFrame": 0,
@@ -150,7 +152,10 @@ def respawnSlime(slimePosition, slimeHealth, playerPosition):
         currentFrames = graphics.greenSlimeDownFrames
 
     slimePosition = getSlimeSpawnPosition(playerPosition)
-    slimeHealth = 2
+    if slimeType == "blue":
+        slimeHealth = 3
+    else:
+        slimeHealth = 2
     slimeAlive = True
 
     return slimePosition, slimeHealth, slimeAlive, slimeType, currentFrames
