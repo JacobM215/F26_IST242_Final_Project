@@ -135,7 +135,9 @@ def runGame():
                 slime["respawnTimer"] += deltaTime
         
                 if slime["respawnTimer"] >= slimeRespawnDelay:
-                    ( slime["position"], slime["health"], slime["alive"]) = enemies.respawnSlime(slime["position"], slime["health"], playerPosition)
+                    ( slime["position"], slime["health"], slime["alive"], slime["type"], slime["currentFrames"]) = enemies.respawnSlime(
+                        slime["position"], slime["health"], playerPosition
+                        )
 
                     slime["respawnTimer"] = 0
                     slime["attackHit"] = False
@@ -148,7 +150,7 @@ def runGame():
                     slime["position"], playerPosition, slimeSpeed
                 )
 
-                slime["currentFrames"] = enemies.getSlimeFrames(direction)
+                slime["currentFrames"] = enemies.getSlimeFrames(direction, slime["type"])
 
                 slime["hitbox"].center = (
                     int(slime["position"].x + 24),
@@ -228,7 +230,7 @@ def runGame():
         for slime in slimes:
             if slime["alive"]:
                 slime["animationTimer"], slime["animationFrame"] = enemies.updateSlimeAnimation(
-                    slime["animationTimer"], slime["animationFrame"], deltaTime
+                    slime["animationTimer"], slime["animationFrame"], deltaTime, slime["currentFrames"]
         )
 
     # ── Draw dungeon ─────────────────────────────────────────────────────────────   

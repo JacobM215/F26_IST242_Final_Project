@@ -4,24 +4,46 @@ def createSlime(playerPosition):
 
     slimePosition = getSlimeSpawnPosition(playerPosition)
 
-    slime = {
+    blueSlime = {
+        "type": "blue",
         "position": slimePosition,
         "health": 2,
         "alive": True,
         "respawnTimer": 0,
         "animationFrame": 0,
         "animationTimer": 0,
-        "currentFrames": graphics.slimeDownFrames,
+        "currentFrames": graphics.blueSlimeDownFrames,
         "attackHit": False,
         "hitbox": pygame.Rect(0, 0, 40, 30)
     }
 
-    slime["hitbox"].center = (
+    blueSlime["hitbox"].center = (
         int(slimePosition.x + 24),
         int(slimePosition.y + 24)
     ) 
-  
-    return slime
+
+    greenSlime = {
+        "type": "green",
+        "position": slimePosition,
+        "health": 2,
+        "alive": True,
+        "respawnTimer": 0,
+        "animationFrame": 0,
+        "animationTimer": 0,
+        "currentFrames": graphics.greenSlimeDownFrames,
+        "attackHit": False,
+        "hitbox": pygame.Rect(0, 0, 40, 30)
+    }
+
+    greenSlime["hitbox"].center = (
+        int(slimePosition.x + 24),
+        int(slimePosition.y + 24)
+    ) 
+
+    if random.choice([True, False]):
+        return blueSlime
+    else:
+        return greenSlime
 
 def moveSlime(slimePosition, playerPosition, slimeSpeed):
     """Move the slime towards the player's position."""
@@ -34,18 +56,33 @@ def moveSlime(slimePosition, playerPosition, slimeSpeed):
     return slimePosition, direction
 
 
-def getSlimeFrames(direction):
+def getSlimeFrames(direction, slimeType):
     """Determine the slime animation based on its direction"""
+    if slimeType == "blue":
+        frames = [
+            graphics.blueSlimeDownFrames,
+            graphics.blueSlimeUpFrames,
+            graphics.blueSlimeLeftFrames,
+            graphics.blueSlimeRightFrames
+        ]
+    else:
+        frames = [
+            graphics.greenSlimeDownFrames,
+            graphics.greenSlimeUpFrames,
+            graphics.greenSlimeLeftFrames,
+            graphics.greenSlimeRightFrames
+        ]
+
     if abs(direction.x) > abs(direction.y):
         if direction.x > 0:
-            currentSlimeFrames = graphics.slimeRightFrames
+            currentSlimeFrames = frames[3]
         else:
-            currentSlimeFrames = graphics.slimeLeftFrames 
+            currentSlimeFrames = frames[2] 
     else:
         if direction.y > 0:
-            currentSlimeFrames = graphics.slimeDownFrames       
+            currentSlimeFrames = frames[0]
         else:
-            currentSlimeFrames = graphics.slimeUpFrames
+            currentSlimeFrames = frames[1]
 
     return currentSlimeFrames
 
@@ -77,12 +114,12 @@ def damageSlime(attacking, attackHit, slimeHealth, slimeAlive, attackElapsed, at
         
     return attackHit, slimeHealth, slimePosition, slimeAlive, slimeHitbox
 
-def updateSlimeAnimation(slimeAnimationTimer, slimeAnimationFrame, deltaTime):
+def updateSlimeAnimation(slimeAnimationTimer, slimeAnimationFrame, deltaTime, currentFrames):
     """Update the slime animation frame."""
     slimeAnimationTimer += deltaTime
 
     if slimeAnimationTimer >= 100:
-        slimeAnimationFrame = (slimeAnimationFrame + 1) % len(graphics.slimeDownFrames)
+        slimeAnimationFrame = (slimeAnimationFrame + 1) % len(currentFrames)
         slimeAnimationTimer = 0
 
     return slimeAnimationTimer, slimeAnimationFrame
@@ -105,8 +142,15 @@ def getSlimeSpawnPosition (playerPosition):
 def respawnSlime(slimePosition, slimeHealth, playerPosition):
     """Give slime a new position and respawn."""
 
+    slimeType = random.choice(["blue", "green"])
+
+    if slimeType == "blue":
+        currentFrames = graphics.blueSlimeDownFrames
+    else:
+        currentFrames = graphics.greenSlimeDownFrames
+
     slimePosition = getSlimeSpawnPosition(playerPosition)
     slimeHealth = 2
     slimeAlive = True
 
-    return slimePosition, slimeHealth, slimeAlive
+    return slimePosition, slimeHealth, slimeAlive, slimeType, currentFrames

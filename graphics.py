@@ -87,38 +87,72 @@ hitLeftFrames = [pygame.transform.flip(frame, True, False)
                    for frame in hitRightFrames 
                 ]
 
-slimeDownFrames = loadAnimation(
-    'assets/slime/slime_down.png',
-    'assets/slime/slime_down.json'
+blueSlimeDownFrames = loadAnimation(
+    'assets/slime/blue_slime_down.png',
+    'assets/slime/blue_slime_down.json'
 )
-slimeUpFrames = loadAnimation(
-    'assets/slime/slime_up.png',
-    'assets/slime/slime_up.json'
+blueSlimeUpFrames = loadAnimation(
+    'assets/slime/blue_slime_up.png',
+    'assets/slime/blue_slime_up.json'
 )
-slimeLeftFrames = loadAnimation(
-    'assets/slime/slime_left.png',
-    'assets/slime/slime_left.json' 
+blueSlimeLeftFrames = loadAnimation(
+    'assets/slime/blue_slime_left.png',
+    'assets/slime/blue_slime_left.json' 
 )
-slimeRightFrames = loadAnimation(
-    'assets/slime/slime_right.png',
-    'assets/slime/slime_right.json' 
+blueSlimeRightFrames = loadAnimation(
+    'assets/slime/blue_slime_right.png',
+    'assets/slime/blue_slime_right.json' 
 )
 
-slimeDownFrames = [
+greenSlimeDownFrames = loadAnimation(
+    'assets/slime/green_slime_down.png',
+    'assets/slime/green_slime_down.json'
+)
+greenSlimeUpFrames = loadAnimation(
+    'assets/slime/green_slime_up.png',
+    'assets/slime/green_slime_up.json'
+)
+greenSlimeLeftFrames = loadAnimation(
+    'assets/slime/green_slime_left.png',
+    'assets/slime/green_slime_left.json' 
+)
+greenSlimeRightFrames = loadAnimation(
+    'assets/slime/green_slime_right.png',
+    'assets/slime/green_slime_right.json' 
+)
+
+blueSlimeDownFrames = [
     pygame.transform.scale(frame, (48, 48))
-    for frame in slimeDownFrames
+    for frame in blueSlimeDownFrames
 ]
-slimeUpFrames = [
+blueSlimeUpFrames = [
     pygame.transform.scale(frame, (48, 48))
-    for frame in slimeUpFrames
+    for frame in blueSlimeUpFrames
 ]
-slimeLeftFrames = [
+blueSlimeLeftFrames = [
     pygame.transform.scale(frame, (48, 48))
-    for frame in slimeLeftFrames
+    for frame in blueSlimeLeftFrames
 ]
-slimeRightFrames = [
+blueSlimeRightFrames = [
     pygame.transform.scale(frame, (48, 48))
-    for frame in slimeRightFrames
+    for frame in blueSlimeRightFrames
+]
+
+greenSlimeDownFrames = [
+    pygame.transform.scale(frame, (48, 48))
+    for frame in greenSlimeDownFrames
+]
+greenSlimeUpFrames = [
+    pygame.transform.scale(frame, (48, 48))
+    for frame in greenSlimeUpFrames
+]
+greenSlimeLeftFrames = [
+    pygame.transform.scale(frame, (48, 48))
+    for frame in greenSlimeLeftFrames
+]
+greenSlimeRightFrames = [
+    pygame.transform.scale(frame, (48, 48))
+    for frame in greenSlimeRightFrames
 ]
 
 # ── Draw functions ───────────────────────────────────────────────────────────────────
