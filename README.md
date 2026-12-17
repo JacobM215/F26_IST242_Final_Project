@@ -7,29 +7,30 @@ A 2d top-down dungeon survival game built with Pygame. The player is placed insi
 The goal of the game is to defeat enemies to increase your score before the player's health runs out. Future gameplay improvement will introduce increasing difficulty through additional enemies, more enemies per wave, and more challenging types.
 
 # Gameplay Screenshot
-![Gameplay Screenshot](assets/image.png)
+![Gameplay Screenshot](image.png)
 
 # Current Scope
 
 ## Implemented Features
 
-Dungeon room with boundaries.
-Player movement and animations.
-Directional attacks.
-Enemy Slime.
-Enemy health and knockback.
-Player health and damage.
-Enemy respawning.
+Dungeon room with boundaries,
+Player movement and animations,
+Directional attacks,
+Enemy Slime,
+Enemy health and knockback,
+Player health and damage,
+Enemy respawning,
+Score system for defeating enemies,
+Saving and displaying the high score,
+hit animation,
+Multiple enemies spawning in the dungeon,
+Different enemy variations.
 
 ## Work in Progress
 
-Score system for defeating enemies.
-Saving and displaying the high score.
-Idle and hit animation.
-Multiple enemies spawning in the dungeon.
-Power-up/Health awared for defeating enemies.
-Pillars as dungeon obstacles.
-Different enemy variations.
+Idle animation,
+Power-up/Health awarded for defeating enemies,
+Pillars as dungeon obstacles,
 Graphical improvement to the dungeon environment.
 
 # Controls
