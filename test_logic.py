@@ -1,4 +1,4 @@
-import pygame, pytest, graphics
+import pygame, pytest, graphics, enemies
 
 from logic import (
     isWallCollision,
@@ -13,6 +13,9 @@ from player import (
 )
 
 from enemies import (
+    createSlime,
+    getSlimeSpawnPosition,
+    respawnSlime,
     moveSlime,
     getSlimeFrames,
     damageSlime,
@@ -574,3 +577,235 @@ class TestUpdateSlimeAnimation:
 
         assert timer == 50
         assert frame == 0
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: createSlime()
+# ─────────────────────────────────────────────────────────────────────────────
+ 
+class TestCreateSlime:
+ 
+    def test_create_blue_slime(self, monkeypatch):
+        """Blue slime starts with correct health, speed, and type."""
+ 
+        monkeypatch.setattr(
+            enemies.random,
+            "choice",
+            lambda options: True
+        )
+ 
+        player_pos = pygame.Vector2(400, 250)
+ 
+        slime = createSlime(player_pos)
+ 
+        assert slime["type"] == "blue"
+        assert slime["health"] == 3
+        assert slime["speed"] == 0.75
+        assert slime["alive"] is True
+ 
+    def test_create_green_slime(self, monkeypatch):
+        """Green slime starts with correct health, speed, and type."""
+ 
+        monkeypatch.setattr(
+            enemies.random,
+            "choice",
+            lambda options: False
+        )
+ 
+        player_pos = pygame.Vector2(400, 250)
+ 
+        slime = createSlime(player_pos)
+ 
+        assert slime["type"] == "green"
+        assert slime["health"] == 2
+        assert slime["speed"] == 1
+        assert slime["alive"] is True
+ 
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: getSlimeSpawnPosition()
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestGetSlimeSpawnPosition:
+
+    def test_slime_spawns_away_from_player(self):
+        """Slime spawns at least 150 pixels away from player."""
+
+        player_pos = pygame.Vector2(400, 250)
+
+        slime_pos = getSlimeSpawnPosition(player_pos)
+
+        distance = slime_pos.distance_to(player_pos)
+
+        assert distance >= 150
+
+    def test_slime_retries_invalid_spawn(self, monkeypatch):
+        """Slime retries spawning when too close to player."""
+
+        player_pos = pygame.Vector2(400, 250)
+
+        values = iter([
+            400, 250,  # Invalid spawn: directly on player
+            120, 190   # Valid spawn: far from player
+        ])
+
+        monkeypatch.setattr(
+            enemies.random,
+            "randint",
+            lambda low, high: next(values)
+        )
+
+        slime_pos = getSlimeSpawnPosition(player_pos)
+
+        assert slime_pos == pygame.Vector2(120, 190)
+        assert slime_pos.distance_to(player_pos) >= 150
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Tests: respawnSlime()
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestRespawnSlime:
+
+    def test_blue_slime_respawns(self, monkeypatch):
+        """Blue slime respawns with three health."""
+
+        monkeypatch.setattr(
+            enemies.random,
+            "choice",
+            lambda options: "blue"
+        )
+
+        slime_pos = pygame.Vector2(200, 200)
+        player_pos = pygame.Vector2(400, 250)
+
+        result = respawnSlime(
+            slime_pos,
+            0,
+            player_pos
+        )
+
+        position, health, alive, slime_type, frames = result
+
+        assert health == 3
+        assert alive is True
+        assert slime_type == "blue"
+        assert frames is graphics.blueSlimeDownFrames
+        assert position.distance_to(player_pos) >= 150
+
+    def test_green_slime_respawns(self, monkeypatch):
+        """Green slime respawns with two health."""
+
+        monkeypatch.setattr(
+            enemies.random,
+            "choice",
+            lambda options: "green"
+        )
+
+        slime_pos = pygame.Vector2(200, 200)
+        player_pos = pygame.Vector2(400, 250)
+
+        result = respawnSlime(
+            slime_pos,
+            0,
+            player_pos
+        )
+
+        position, health, alive, slime_type, frames = result
+
+        assert health == 2
+        assert alive is True
+        assert slime_type == "green"
+        assert frames is graphics.greenSlimeDownFrames
+        assert position.distance_to(player_pos) >= 150
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Additional Tests: damageSlime()
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestDamageSlimeAdditional:
+
+    def test_already_hit_slime_takes_no_damage(self):
+        """Slime cannot take damage twice from the same attack."""
+
+        attack_hitbox = pygame.Rect(100, 100, 40, 30)
+        slime_hitbox = pygame.Rect(100, 100, 40, 30)
+
+        result = damageSlime(
+            True,
+            True,
+            3,
+            True,
+            500,
+            400,
+            attack_hitbox,
+            slime_hitbox,
+            pygame.Vector2(100, 100),
+            pygame.Vector2(50, 50)
+        )
+
+        assert result[0] is True
+        assert result[1] == 3
+
+    def test_no_damage_when_not_attacking(self):
+        """Slime health stays unchanged when player is not attacking."""
+
+        attack_hitbox = pygame.Rect(100, 100, 40, 30)
+        slime_hitbox = pygame.Rect(100, 100, 40, 30)
+
+        result = damageSlime(
+            False,
+            False,
+            3,
+            True,
+            500,
+            400,
+            attack_hitbox,
+            slime_hitbox,
+            pygame.Vector2(100, 100),
+            pygame.Vector2(50, 50)
+        )
+
+        assert result[0] is False
+        assert result[1] == 3
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Additional Tests: Enemy Logic
+# ─────────────────────────────────────────────────────────────────────────────
+
+class TestEnemyEdgeCases:
+
+    def test_slime_death_sets_health_zero(self):
+        """Slime dies when its final health point is removed."""
+
+        attack_hitbox = pygame.Rect(100, 100, 40, 30)
+        slime_hitbox = pygame.Rect(100, 100, 40, 30)
+
+        result = damageSlime(
+            True,
+            False,
+            1,
+            True,
+            400,
+            400,
+            attack_hitbox,
+            slime_hitbox,
+            pygame.Vector2(100, 100),
+            pygame.Vector2(50, 50)
+        )
+
+        assert result[1] == 0
+        assert result[3] is False
+
+    def test_animation_loops_to_first_frame(self):
+        """Slime animation loops after reaching its last frame."""
+
+        frames = graphics.blueSlimeDownFrames
+
+        timer, frame = updateSlimeAnimation(
+            90,
+            len(frames) - 1,
+            20,
+            frames
+        )
+
+        assert timer == 0
+        assert frame == 0
+
