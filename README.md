@@ -4,10 +4,13 @@
 
 A 2d top-down dungeon survival game built with Pygame. The player is placed inside of a room and must survive waves of enemies.
 
-The goal of the game is to defeat enemies to increase your score before the player's health runs out. Future gameplay improvement will introduce increasing difficulty through additional enemies, more enemies per wave, and more challenging types.
+The goal of the game is to defeat enemies to increase your score before the player's health runs out. Gameplay increases in difficulty through enemies with different attributes and more enemies the higher the score.
 
 # Gameplay Screenshot
 ![Gameplay Screenshot](image.png)
+
+# Gameplay Video
+<video controls src="Dungeon Survival Gameplay.mp4" title="Title"></video>
 
 # Current Scope
 
