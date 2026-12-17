@@ -456,32 +456,40 @@ class TestMoveSlime:
 class TestGetSlimeFrames:
 
     def test_right_direction_returns_right_frames(self):
-        """Positive x direction uses right-facing animation."""
+        """Blue slime moving right uses right-facing animation."""
 
         direction = pygame.Vector2(1, 0)
 
-        assert getSlimeFrames(direction) == graphics.slimeRightFrames
+        result = getSlimeFrames(direction, "blue")
+
+        assert result is graphics.blueSlimeRightFrames
 
     def test_left_direction_returns_left_frames(self):
-        """Negative x direction uses left-facing animation."""
+        """Blue slime uses left-facing animation."""
 
         direction = pygame.Vector2(-1, 0)
 
-        assert getSlimeFrames(direction) == graphics.slimeLeftFrames
+        result = getSlimeFrames(direction, "blue")
+
+        assert result is graphics.blueSlimeLeftFrames
 
     def test_down_direction_returns_down_frames(self):
-        """Positive y direction uses down animation."""
+        """Blue slime moving down uses down-facing frames."""
 
         direction = pygame.Vector2(0, 1)
 
-        assert getSlimeFrames(direction) == graphics.slimeDownFrames
+        result = getSlimeFrames(direction, "blue")
+
+        assert result is graphics.blueSlimeDownFrames
 
     def test_up_direction_returns_up_frames(self):
-        """Negative y direction uses up animation."""
+        """Blue slime moving up uses up animation."""
 
         direction = pygame.Vector2(0, -1)
 
-        assert getSlimeFrames(direction) == graphics.slimeUpFrames
+        result = getSlimeFrames(direction, "blue")
+
+        assert result is graphics.blueSlimeUpFrames
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -547,7 +555,8 @@ class TestUpdateSlimeAnimation:
         timer, frame = updateSlimeAnimation(
             90,
             0,
-            20
+            20,
+            graphics.blueSlimeDownFrames
         )
 
         assert timer == 0
@@ -559,7 +568,8 @@ class TestUpdateSlimeAnimation:
         timer, frame = updateSlimeAnimation(
             20,
             0,
-            30
+            30,
+            graphics.greenSlimeDownFrames
         )
 
         assert timer == 50
